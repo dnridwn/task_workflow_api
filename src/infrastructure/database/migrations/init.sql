@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS tasks (
+    task_id UUID PRIMARY KEY,
+    tenant_id VARCHAR(255) NOT NULL,
+    workspace_id VARCHAR(255) NOT NULL,
+    title VARCHAR(120) NOT NULL,
+    priority VARCHAR(20) DEFAULT 'MEDIUM',
+    state VARCHAR(20) NOT NULL,
+    assignee_id VARCHAR(255),
+    version INTEGER NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS task_events (
+    task_event_id UUID PRIMARY KEY,
+    task_id UUID NOT NULL REFERENCES tasks(task_id),
+    event_type VARCHAR(50) NOT NULL,
+    payload JSONB NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    key VARCHAR(255) PRIMARY KEY,
+    task_id UUID NOT NULL REFERENCES tasks(task_id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
